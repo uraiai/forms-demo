@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.clerk_org_id, s.form_id, f.title AS form_title,\n                  i.email, f.urai_collection_id AS collection_id\n           FROM submissions s\n           JOIN forms f ON f.id = s.form_id\n           JOIN invitations i ON i.id = s.invitation_id\n           WHERE s.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "clerk_org_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "form_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "form_title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "email",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "collection_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "d7b680c17a31d330453e6895abacddb365c6c6711d10f6df94c452b917771a2e"
+}

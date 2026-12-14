@@ -1,0 +1,118 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ps.id AS session_id, ps.invitation_id,\n                  s.id AS submission_id, s.form_id, s.form_version_id,\n                  s.clerk_org_id, s.status AS submission_status,\n                  i.email,\n                  f.title AS form_title, f.status AS form_status,\n                  f.closes_at, f.opens_at, f.allow_edit_after_submit,\n                  f.published_version_id,\n                  s.resume_section_id,\n                  f.participant_assistant, f.participant_theme\n           FROM participant_sessions ps\n           JOIN invitations i ON i.id = ps.invitation_id\n           JOIN submissions  s ON s.invitation_id = i.id\n           JOIN forms        f ON f.id = s.form_id\n           WHERE ps.cookie_token_hash = $1\n             AND ps.revoked_at IS NULL\n             AND ps.expires_at > now()\n             AND i.status <> 'revoked'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "session_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "invitation_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "submission_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "form_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "form_version_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "clerk_org_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "submission_status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "email",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "form_title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "form_status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "closes_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 11,
+        "name": "opens_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "allow_edit_after_submit",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 13,
+        "name": "published_version_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 14,
+        "name": "resume_section_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "participant_assistant",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 16,
+        "name": "participant_theme",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "c48a664cfb8e911520f1efee43b836521802be5f9e23fbf615212fa820e44f32"
+}

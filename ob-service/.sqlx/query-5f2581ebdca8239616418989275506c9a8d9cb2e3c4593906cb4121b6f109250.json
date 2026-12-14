@@ -1,0 +1,55 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO project_stages (project_id, clerk_org_id, name, description,\n                                       position, kind)\n           SELECT p.id, p.clerk_org_id, $3, $4,\n                  coalesce((SELECT max(s.position) + 1 FROM project_stages s\n                            WHERE s.project_id = p.id), 0),\n                  'manual'\n           FROM projects p\n           WHERE p.clerk_org_id = $1 AND p.id = $2\n           RETURNING id, name, description, position, kind, archived_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "position",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "archived_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "5f2581ebdca8239616418989275506c9a8d9cb2e3c4593906cb4121b6f109250"
+}

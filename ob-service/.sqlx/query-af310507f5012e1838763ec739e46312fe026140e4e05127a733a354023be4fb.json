@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE project_cards\n           SET stage_id         = $2,\n               position         = $3,\n               -- Only a move to a different column pins the card.\n               auto_tracked     = CASE WHEN $4 THEN false ELSE auto_tracked END,\n               entered_stage_at = CASE WHEN $4 THEN now() ELSE entered_stage_at END\n           WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "af310507f5012e1838763ec739e46312fe026140e4e05127a733a354023be4fb"
+}

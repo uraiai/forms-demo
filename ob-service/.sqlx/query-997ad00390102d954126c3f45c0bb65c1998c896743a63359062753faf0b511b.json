@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE urai_jobs SET\n             attempts = attempts + 1,\n             next_attempt_at = now() + make_interval(secs => $1::double precision)\n           WHERE id = (\n             SELECT id FROM urai_jobs\n             WHERE next_attempt_at <= now()\n             -- Creation order within a due batch, so an upload stays ahead of\n             -- the delete that follows it.\n             ORDER BY next_attempt_at, created_at\n             LIMIT 1\n             FOR UPDATE SKIP LOCKED\n           )\n           RETURNING id, kind, submission_id, attachment_id, urai_id, attempts",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "submission_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "attachment_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "urai_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "attempts",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Float8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "997ad00390102d954126c3f45c0bb65c1998c896743a63359062753faf0b511b"
+}

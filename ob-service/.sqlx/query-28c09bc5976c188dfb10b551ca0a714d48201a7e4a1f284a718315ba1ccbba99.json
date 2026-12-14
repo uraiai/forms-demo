@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id, i.email, i.status AS invitation_status, s.status,\n                  s.form_version_id, fv.version,\n                  s.first_opened_at, s.last_saved_at, s.submitted_at, s.answers, s.hidden_fields\n           FROM submissions s\n           JOIN invitations   i  ON i.id = s.invitation_id\n           JOIN form_versions fv ON fv.id = s.form_version_id\n           WHERE s.clerk_org_id = $1\n             AND s.form_id = $2\n             AND ($3::text IS NULL OR s.status = $3)\n           ORDER BY coalesce(s.submitted_at, s.last_saved_at, s.first_opened_at,\n                             s.created_at) DESC\n           LIMIT $4 OFFSET $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "email",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "invitation_status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "form_version_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "first_opened_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "last_saved_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "submitted_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 9,
+        "name": "answers",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 10,
+        "name": "hidden_fields",
+        "type_info": "TextArray"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "28c09bc5976c188dfb10b551ca0a714d48201a7e4a1f284a718315ba1ccbba99"
+}

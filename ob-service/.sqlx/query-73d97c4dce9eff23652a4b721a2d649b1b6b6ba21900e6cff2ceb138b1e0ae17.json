@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT f.id, f.title, f.status, f.updated_at\n           FROM forms f\n           WHERE f.clerk_org_id = $1\n             AND f.archived_at IS NULL\n             AND NOT EXISTS (\n               SELECT 1 FROM user_pins p\n               WHERE p.clerk_org_id = $1 AND p.clerk_user_id = $2 AND p.form_id = f.id\n             )\n           ORDER BY f.updated_at DESC\n           LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "73d97c4dce9eff23652a4b721a2d649b1b6b6ba21900e6cff2ceb138b1e0ae17"
+}

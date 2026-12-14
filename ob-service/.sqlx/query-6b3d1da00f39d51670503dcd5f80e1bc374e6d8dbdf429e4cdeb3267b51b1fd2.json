@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id AS attachment_id, filename,\n                  urai_status AS \"status!\", urai_error AS error\n           FROM attachments\n           WHERE clerk_org_id = $1 AND form_id = $2 AND submission_id = $3\n             AND urai_status IS NOT NULL\n           ORDER BY uploaded_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "attachment_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "filename",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "status!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "error",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "6b3d1da00f39d51670503dcd5f80e1bc374e6d8dbdf429e4cdeb3267b51b1fd2"
+}

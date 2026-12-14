@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id, s.form_id, f.title AS form_title, i.email,\n                  s.submitted_at AS \"submitted_at!\"\n           FROM submissions s\n           JOIN forms       f ON f.id = s.form_id\n           JOIN invitations i ON i.id = s.invitation_id\n           WHERE s.clerk_org_id = $1 AND s.status = 'submitted'\n           ORDER BY s.submitted_at DESC\n           LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "form_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "form_title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "email",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "submitted_at!",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "afaa638f3bc26c424f5430fd283c3cc18a1e1ae1a05f6cf265f4d8e0535363f1"
+}

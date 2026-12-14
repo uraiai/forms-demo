@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT f.urai_collection_id, s.urai_answers_document_id\n           FROM submissions s\n           JOIN forms f ON f.id = s.form_id AND f.clerk_org_id = s.clerk_org_id\n           WHERE s.clerk_org_id = $1 AND s.form_id = $2 AND s.id = $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "urai_collection_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "urai_answers_document_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true
+    ]
+  },
+  "hash": "e4905de59f4194601cdc194ce8b26f48263673291ef8f8d27bc80ce264d88944"
+}

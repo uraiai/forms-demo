@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO participant_sessions\n             (invitation_id, cookie_token_hash, expires_at, ip, user_agent)\n           VALUES ($1, $2, $3, $4, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Timestamptz",
+        "Inet",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7e962328688f4c8817fec602098d59f4c2c65e5ade4dac14241e11e81251fc30"
+}

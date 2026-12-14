@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO submissions\n             (form_id, form_version_id, clerk_org_id, invitation_id, first_opened_at)\n           VALUES ($1, $2, $3, $4, now())\n           ON CONFLICT (invitation_id) DO UPDATE\n             SET first_opened_at = coalesce(submissions.first_opened_at, now())",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6a071011cfabd1b6b76a787df03163659ba1db0667396fbfc28a056e9d1a89da"
+}

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH fresh AS (\n               SELECT c.id, c.invitation_id\n               FROM project_cards c\n               WHERE c.clerk_org_id = $1 AND c.project_id = $2 AND c.form_id = $3\n                 AND NOT EXISTS (\n                     SELECT 1 FROM card_transitions t WHERE t.card_id = c.id\n                 )\n           ),\n           events AS (\n               SELECT f.id AS card_id, f.invitation_id,\n                      'invited'::text AS status, i.created_at AS ts\n               FROM fresh f JOIN invitations i ON i.id = f.invitation_id\n               UNION ALL\n               SELECT f.id, f.invitation_id, 'in_progress', s.first_opened_at\n               FROM fresh f JOIN submissions s ON s.invitation_id = f.invitation_id\n               WHERE s.first_opened_at IS NOT NULL\n               UNION ALL\n               SELECT f.id, f.invitation_id, 'submitted', s.submitted_at\n               FROM fresh f JOIN submissions s ON s.invitation_id = f.invitation_id\n               WHERE s.submitted_at IS NOT NULL\n           ),\n           walked AS (\n               SELECT e.card_id, e.invitation_id, e.ts, m.stage_id,\n                      lag(m.stage_id) OVER (PARTITION BY e.card_id ORDER BY e.ts)\n                        AS prev_stage\n               FROM events e\n               LEFT JOIN project_stage_statuses m\n                 ON m.project_id = $2 AND m.status = e.status\n           )\n           INSERT INTO card_transitions\n               (card_id, project_id, clerk_org_id, invitation_id,\n                from_stage_id, to_stage_id, occurred_at)\n           SELECT card_id, $2, $1, invitation_id, prev_stage, stage_id, ts\n           FROM walked\n           WHERE stage_id IS DISTINCT FROM prev_stage",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bc97f7b7aa48fdf8c68a4305d96119d027ddb617a8e355b05b3c175816bbfddc"
+}

@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH owned AS (\n             SELECT s.urai_answers_document_id AS document_id, s.id AS submission_id\n             FROM submissions s\n             WHERE s.clerk_org_id = $1\n               AND s.urai_answers_document_id = ANY($2)\n             UNION ALL\n             SELECT a.urai_document_id AS document_id, a.submission_id\n             FROM attachments a\n             WHERE a.clerk_org_id = $1\n               AND a.urai_document_id = ANY($2)\n           )\n           SELECT o.document_id      AS \"document_id!\",\n                  o.submission_id    AS \"submission_id!\",\n                  s.form_id,\n                  f.title            AS form_title,\n                  i.email,\n                  s.status,\n                  s.submitted_at,\n                  (f.archived_at IS NOT NULL) AS \"archived!\"\n           FROM owned o\n           JOIN submissions s ON s.id = o.submission_id\n           JOIN forms f ON f.id = s.form_id AND f.clerk_org_id = s.clerk_org_id\n           JOIN invitations i ON i.id = s.invitation_id\n           WHERE s.clerk_org_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "document_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "submission_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "form_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "form_title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "email",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "submitted_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "archived!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "01c1f531d07cd2af4414821d3acccb8bd5aec9f172dc6c5c28295034c248064c"
+}

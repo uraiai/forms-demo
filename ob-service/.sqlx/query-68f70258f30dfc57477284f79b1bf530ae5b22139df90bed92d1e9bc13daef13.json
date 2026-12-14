@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE project_cards c\n           SET position = t.new_position\n           FROM (\n               SELECT id,\n                      ((row_number() OVER (ORDER BY position, created_at, id) - 1)\n                       -- Shrink the stride rather than overflow int4: a column\n                       -- of more than ~32k cards cannot take a full stride\n                       -- between every pair, and the Invited column is\n                       -- unbounded by construction.\n                       * greatest(2::bigint,\n                                  least($2, 2100000000 / greatest(count(*) OVER (), 1))))::int\n                        AS new_position\n               FROM project_cards\n               WHERE stage_id = $1\n           ) t\n           WHERE c.id = t.id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "68f70258f30dfc57477284f79b1bf530ae5b22139df90bed92d1e9bc13daef13"
+}

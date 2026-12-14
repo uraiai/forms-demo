@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT field_id, count(*) AS \"n!\", min(value_date) AS min, max(value_date) AS max\n           FROM submission_answers\n           WHERE clerk_org_id = $1 AND form_id = $2 AND field_type = 'date'\n           GROUP BY field_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "field_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "n!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "min",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "max",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "1229d1f31c22162e778f40e908a7c12a360628f65f01b8aecff4794609ff6b7b"
+}

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO project_cards\n             (project_id, clerk_org_id, form_id, invitation_id, email,\n              lifecycle_status, stage_id, position, entered_stage_at, created_at)\n           SELECT $2, $1, $3, i.id, i.email, live.status, m.stage_id,\n                  least(2100000000::bigint,\n                        $4 * (row_number() OVER (PARTITION BY m.stage_id\n                                                 ORDER BY live.ts, i.id) - 1))::int,\n                  live.ts,\n                  i.created_at\n           FROM invitations i\n           LEFT JOIN submissions s ON s.invitation_id = i.id\n           CROSS JOIN LATERAL (\n               SELECT CASE WHEN s.submitted_at IS NOT NULL THEN 'submitted'\n                           WHEN s.id IS NOT NULL           THEN 'in_progress'\n                           ELSE 'invited' END AS status,\n                      coalesce(s.submitted_at, s.first_opened_at, i.created_at) AS ts\n           ) live\n           LEFT JOIN project_stage_statuses m\n             ON m.project_id = $2 AND m.status = live.status\n           WHERE i.clerk_org_id = $1 AND i.form_id = $3 AND i.status <> 'revoked'\n           ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "48511a27fa16b56a5ec749f159069b592f103b7ac22d3dd67877df3373364221"
+}

@@ -1,0 +1,67 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH matched_fields AS (\n             SELECT v.form_version_id, v.label, v.section_position, v.field_position\n             FROM form_version_fields v\n             WHERE v.clerk_org_id = $1\n               -- `options_text` is the generated projection of the option\n               -- labels. The jsonb they live in cannot carry a trigram index;\n               -- a column derived from it can.\n               AND (v.label ILIKE $2 OR v.options_text ILIKE $2)\n           )\n           SELECT f.id,\n                  f.title,\n                  f.description,\n                  f.status,\n                  (f.archived_at IS NOT NULL)                     AS \"archived!\",\n                  f.updated_at,\n                  -- `coalesce` around the comparison rather than around the\n                  -- column: `coalesce(description, '') ILIKE $2` is an\n                  -- expression, and the index is on the column. A NULL\n                  -- description is not a match either way.\n                  (f.title ILIKE $2\n                   OR coalesce(f.description ILIKE $2, false))    AS \"title_match!\",\n                  coalesce(\n                    array_agg(m.label ORDER BY m.section_position, m.field_position)\n                      FILTER (WHERE m.label IS NOT NULL),\n                    ARRAY[]::text[]\n                  )                                               AS \"fields!: Vec<String>\"\n           FROM forms f\n           LEFT JOIN matched_fields m ON m.form_version_id = f.published_version_id\n           WHERE f.clerk_org_id = $1\n             AND ($3 OR f.archived_at IS NULL)\n           GROUP BY f.id\n           HAVING (f.title ILIKE $2 OR coalesce(f.description ILIKE $2, false))\n               OR count(m.label) > 0\n           -- A title match is what somebody typing a form's name wants first.\n           ORDER BY (f.title ILIKE $2) DESC, f.updated_at DESC\n           LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "archived!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 5,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "title_match!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 7,
+        "name": "fields!: Vec<String>",
+        "type_info": "TextArray"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Bool",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      null,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "31780c4d983b32ba99e1075e77250b266e7a4369e8fbc0aaa29acf7904a50e58"
+}

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"cards!\",\n                  coalesce((SELECT count(*) FROM card_notes n\n                            JOIN project_cards c2 ON c2.id = n.card_id\n                            WHERE c2.form_id = $1), 0) AS \"notes!\"\n           FROM project_cards c\n           WHERE c.form_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cards!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "notes!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "79187c063fc0083d9f49ad1a7667f3da4d227c537b9ac75a01f703b7a2e6ff37"
+}

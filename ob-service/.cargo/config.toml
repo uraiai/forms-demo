@@ -1,0 +1,5 @@
+[env]
+# ts-rs writes the generated TypeScript straight into the frontend, so the
+# Rust domain types stay the single source of truth. `relative = true` resolves
+# this against ob-service/, not the shell's cwd.
+TS_RS_EXPORT_DIR = { value = "../ob-frontend/app/lib/generated", relative = true }

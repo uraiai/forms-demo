@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE invitations\n           SET token_hash = $3\n           WHERE clerk_org_id = $1\n             AND id = $2\n             AND status <> 'revoked'\n             AND send_count < 10\n             AND (last_sent_at IS NULL OR last_sent_at < now() - interval '5 minutes')\n           RETURNING email",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "email",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d729788981421ef3624b22459f6b357c5f909c434f605c6b411bdefc2671b2ff"
+}

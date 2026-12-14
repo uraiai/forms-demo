@@ -1,0 +1,113 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT f.id, f.title, f.description, f.status, f.opens_at, f.closes_at,\n                  f.published_version_id, f.project_id, f.archived_at, f.created_by_clerk_user_id,\n                  f.is_public, f.participant_assistant, f.participant_theme,\n                  f.created_at, f.updated_at,\n                  d.version AS \"draft_version?\"\n           FROM forms f\n           LEFT JOIN form_versions d\n             ON d.form_id = f.id AND d.published_at IS NULL\n           WHERE f.clerk_org_id = $1\n             AND ($2 OR f.archived_at IS NULL)\n           ORDER BY f.updated_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "opens_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 5,
+        "name": "closes_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "published_version_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "project_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "archived_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 9,
+        "name": "created_by_clerk_user_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "is_public",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 11,
+        "name": "participant_assistant",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 12,
+        "name": "participant_theme",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 14,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 15,
+        "name": "draft_version?",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "01c64104f00b3afc8d195e6fcb9fc7da2b062c1a3ad4658b336a4c305f26589a"
+}

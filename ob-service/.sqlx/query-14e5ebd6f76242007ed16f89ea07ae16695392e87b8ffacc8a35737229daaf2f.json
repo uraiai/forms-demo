@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH created AS (\n               INSERT INTO project_cards\n                   (project_id, clerk_org_id, form_id, invitation_id, email,\n                    lifecycle_status, stage_id, position)\n               SELECT f.project_id, $1, $2, $3, $4, 'invited', m.stage_id,\n                      coalesce((SELECT least(2100000000::bigint,\n                                             max(p.position) + $5)\n                                FROM project_cards p\n                                WHERE p.stage_id = m.stage_id), 0)::int\n               FROM forms f\n               LEFT JOIN project_stage_statuses m\n                 ON m.project_id = f.project_id AND m.status = 'invited'\n               WHERE f.id = $2 AND f.clerk_org_id = $1 AND f.project_id IS NOT NULL\n               ON CONFLICT DO NOTHING\n               RETURNING id, project_id, clerk_org_id, invitation_id, stage_id\n           )\n           INSERT INTO card_transitions\n               (card_id, project_id, clerk_org_id, invitation_id,\n                from_stage_id, to_stage_id)\n           SELECT id, project_id, clerk_org_id, invitation_id, NULL, stage_id\n           FROM created\n           -- Nothing to record when `invited` maps to no column: the card\n           -- exists but has not arrived on the board yet.\n           WHERE stage_id IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "14e5ebd6f76242007ed16f89ea07ae16695392e87b8ffacc8a35737229daaf2f"
+}

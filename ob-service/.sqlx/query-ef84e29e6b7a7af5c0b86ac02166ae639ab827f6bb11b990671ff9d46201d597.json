@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT form_id,\n                  count(*) FILTER (WHERE status = 'submitted')   AS \"submitted!\",\n                  count(*) FILTER (WHERE status = 'in_progress') AS \"in_progress!\"\n           FROM submissions\n           WHERE clerk_org_id = $1\n           GROUP BY form_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "form_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "submitted!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "in_progress!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "ef84e29e6b7a7af5c0b86ac02166ae639ab827f6bb11b990671ff9d46201d597"
+}

@@ -1,0 +1,7 @@
+.react-router
+build
+node_modules
+README.md
+.env
+.clerk
+.DS_Store

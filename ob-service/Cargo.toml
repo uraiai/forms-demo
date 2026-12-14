@@ -1,0 +1,60 @@
+[package]
+name = "ob-service"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+axum = { version = "0.8", features = ["multipart"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal"] }
+tower-http = { version = "0.6", features = ["trace"] }
+
+# Pinned to 0.8 to match the installed sqlx-cli 0.8.0 -- the .sqlx query-data
+# format is versioned against the crate, and a mismatch surfaces as confusing
+# "query data not found" errors that look like macro bugs.
+sqlx = { version = "0.8", features = [
+    "runtime-tokio",
+    "tls-rustls",
+    "postgres",
+    "uuid",
+    "chrono",
+    "json",
+    "migrate",
+    "ipnetwork",
+    "bigdecimal",
+] }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+
+# Sandboxed expressions for conditional form logic. CEL is non-Turing-complete
+# by design, which is the property that makes it safe to evaluate an author's
+# expression against a participant's answers. Server-side only: one
+# evaluator, so the browser can never disagree with it.
+cellang = "0.7"
+# Only to build `cellang::Value::Timestamp`, which speaks `time`, not `chrono`.
+# The rest of the service stays on chrono; `domain::logic` is the one bridge.
+time = "0.3"
+
+jsonwebtoken = "9"
+reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls"] }
+
+# Object storage for attachments. One trait over S3 and GCS: Garage locally
+# through the S3 API, GCS in production through its own API with the instance
+# service account. The backend is picked by STORAGE_BACKEND in `storage.rs`.
+object_store = { version = "0.13", features = ["aws", "gcp"] }
+
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+base64 = "0.22"
+ts-rs = { version = "12.0.1", features = ["chrono-impl", "uuid-impl"] }
+lettre = { version = "0.11.23", default-features = false, features = ["smtp-transport", "tokio1-rustls", "builder", "tokio1", "ring", "webpki-roots"] }
+rand = "0.10.2"
+sha2 = "0.11.0"
+subtle = "2.6"
+url = "2.5.8"
+hmac = "0.13.0"

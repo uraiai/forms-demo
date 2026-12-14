@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH tgt AS (\n               SELECT c.id,\n                      c.project_id,\n                      c.clerk_org_id,\n                      c.invitation_id,\n                      c.stage_id AS from_stage,\n                      -- A pinned card stays where the human put it.\n                      CASE WHEN c.auto_tracked THEN m.stage_id ELSE c.stage_id END\n                        AS to_stage\n               FROM project_cards c\n               LEFT JOIN project_stage_statuses m\n                 ON m.project_id = c.project_id AND m.status = $2\n               WHERE c.invitation_id = $1\n           ),\n           moved AS (\n               UPDATE project_cards c\n                  SET lifecycle_status = $2,\n                      stage_id         = t.to_stage,\n                      entered_stage_at = CASE\n                          WHEN c.stage_id IS DISTINCT FROM t.to_stage THEN now()\n                          ELSE c.entered_stage_at END,\n                      -- Appended to the foot of its new column. Read from the\n                      -- pre-statement snapshot, which is exact here because\n                      -- this only ever moves one card.\n                      position = CASE\n                          WHEN c.stage_id IS DISTINCT FROM t.to_stage THEN\n                              coalesce((SELECT least(2100000000::bigint,\n                                                   max(p.position) + $3)\n                                        FROM project_cards p\n                                        WHERE p.stage_id = t.to_stage), 0)::int\n                          ELSE c.position END\n                 FROM tgt t\n                WHERE c.id = t.id\n               RETURNING c.id, c.project_id, c.clerk_org_id, c.invitation_id,\n                         t.from_stage, t.to_stage\n           )\n           INSERT INTO card_transitions\n               (card_id, project_id, clerk_org_id, invitation_id,\n                from_stage_id, to_stage_id)\n           SELECT id, project_id, clerk_org_id, invitation_id, from_stage, to_stage\n           FROM moved\n           WHERE from_stage IS DISTINCT FROM to_stage",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9f654b4dddbb26ca2fcc4ee0146d44a4505b58e4cab76070779995c3fd38918d"
+}

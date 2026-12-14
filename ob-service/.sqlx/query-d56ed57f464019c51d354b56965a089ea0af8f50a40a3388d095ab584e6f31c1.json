@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT f.id, f.title, f.status,\n                  (SELECT count(*) FROM project_cards c WHERE c.form_id = f.id)\n                    AS \"cards!\"\n           FROM forms f\n           WHERE f.clerk_org_id = $1 AND f.project_id = $2\n           ORDER BY f.created_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "cards!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "d56ed57f464019c51d354b56965a089ea0af8f50a40a3388d095ab584e6f31c1"
+}

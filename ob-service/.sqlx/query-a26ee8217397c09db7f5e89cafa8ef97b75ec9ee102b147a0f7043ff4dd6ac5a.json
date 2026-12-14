@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE submissions\n           SET answers = $2, hidden_fields = $3, last_saved_at = now(),\n               resume_section_id = COALESCE($4, resume_section_id)\n           WHERE id = $1 AND status = 'in_progress'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb",
+        "TextArray",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a26ee8217397c09db7f5e89cafa8ef97b75ec9ee102b147a0f7043ff4dd6ac5a"
+}

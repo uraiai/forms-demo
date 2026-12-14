@@ -1,0 +1,77 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id, p.name, p.description, p.created_from_template_id,\n                  p.archived_at, p.created_by_clerk_user_id, p.created_at, p.updated_at,\n                  (SELECT count(*) FROM forms f WHERE f.project_id = p.id) AS \"forms!\",\n                  (SELECT count(*) FROM project_cards c WHERE c.project_id = p.id) AS \"cards!\"\n           FROM projects p\n           WHERE p.clerk_org_id = $1 AND ($2 OR p.archived_at IS NULL)\n           ORDER BY p.created_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "created_from_template_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "archived_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 5,
+        "name": "created_by_clerk_user_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "forms!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 9,
+        "name": "cards!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "a0fa26c813cbc347fb44f1065846aa789e251ee6bd967715782fd5be3a337062"
+}

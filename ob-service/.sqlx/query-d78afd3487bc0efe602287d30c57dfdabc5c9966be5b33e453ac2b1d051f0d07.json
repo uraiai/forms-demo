@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.form_version_id, v.version, s.answers, s.hidden_fields,\n                  s.submitted_at,\n                  s.urai_answers_document_id AS previous_document_id\n           FROM submissions s\n           JOIN form_versions v ON v.id = s.form_version_id\n           WHERE s.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "form_version_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "answers",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 3,
+        "name": "hidden_fields",
+        "type_info": "TextArray"
+      },
+      {
+        "ordinal": 4,
+        "name": "submitted_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 5,
+        "name": "previous_document_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "d78afd3487bc0efe602287d30c57dfdabc5c9966be5b33e453ac2b1d051f0d07"
+}

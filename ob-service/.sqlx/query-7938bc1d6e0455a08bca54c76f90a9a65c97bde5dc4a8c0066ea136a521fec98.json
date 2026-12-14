@@ -1,0 +1,119 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.id, c.form_id, f.title AS form_title, c.invitation_id, c.email,\n                  c.lifecycle_status, c.stage_id, c.auto_tracked, c.position,\n                  c.priority, c.entered_stage_at, c.created_at,\n                  i.status AS invitation_status,\n                  s.id     AS \"submission_id?\",\n                  s.submitted_at,\n                  (SELECT count(*) FROM card_notes n WHERE n.card_id = c.id)\n                    AS \"notes!\",\n                  coalesce(\n                    (SELECT array_agg(cl.label_id ORDER BY cl.created_at)\n                     FROM card_labels cl WHERE cl.card_id = c.id),\n                    '{}'\n                  ) AS \"label_ids!\"\n           FROM project_cards c\n           JOIN forms f       ON f.id = c.form_id\n           JOIN invitations i ON i.id = c.invitation_id\n           LEFT JOIN submissions s ON s.invitation_id = c.invitation_id\n           WHERE c.clerk_org_id = $1 AND c.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "form_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "form_title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "invitation_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "email",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "lifecycle_status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "stage_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "auto_tracked",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 8,
+        "name": "position",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "priority",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "entered_stage_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 11,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "invitation_status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "submission_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 14,
+        "name": "submitted_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 15,
+        "name": "notes!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 16,
+        "name": "label_ids!",
+        "type_info": "UuidArray"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "7938bc1d6e0455a08bca54c76f90a9a65c97bde5dc4a8c0066ea136a521fec98"
+}

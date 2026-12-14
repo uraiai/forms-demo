@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH placed AS (\n               SELECT c.id, c.invitation_id,\n                      least(2100000000::bigint,\n                            coalesce((SELECT max(p.position)\n                                      FROM project_cards p\n                                      WHERE p.stage_id = $4), 0)\n                              + $6 * row_number() OVER (ORDER BY c.position, c.id))::int\n                        AS new_position\n               FROM project_cards c\n               WHERE c.clerk_org_id = $1 AND c.project_id = $2 AND c.stage_id = $3\n           ),\n           moved AS (\n               UPDATE project_cards c\n                  SET stage_id = $4,\n                      entered_stage_at = now(),\n                      position = p.new_position\n                 FROM placed p\n                WHERE c.id = p.id\n               RETURNING c.id, c.invitation_id\n           )\n           INSERT INTO card_transitions\n               (card_id, project_id, clerk_org_id, invitation_id,\n                from_stage_id, to_stage_id, moved_by_clerk_user_id)\n           SELECT id, $2, $1, invitation_id, $3, $4, $5 FROM moved",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dfa66cd91e16f3e72336044ab4a8c449739f5f2fb4ea49bc4773624c50cde183"
+}

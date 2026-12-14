@@ -1,0 +1,29 @@
+# Garage, for local development only.
+#
+# Everything here is deliberately fixed and non-secret: the whole point is that
+# `docker-compose up` gives every checkout the same S3 endpoint, bucket and
+# credentials, with no cluster layout to assign by hand. Production points
+# S3_ENDPOINT at a real object store and takes its credentials from the
+# environment; nothing in this file is read there.
+metadata_dir = "/var/lib/garage/meta"
+data_dir     = "/var/lib/garage/data"
+db_engine    = "sqlite"
+
+# One node, so one copy. `garage server --single-node` skips the layout dance
+# that a real cluster needs.
+replication_factor = 1
+
+rpc_bind_addr   = "[::]:3901"
+rpc_public_addr = "127.0.0.1:3901"
+rpc_secret      = "6da1e8a1d80fcc41409ded35c6cbb7c807f7465a9a1e81586e10c982db638291"
+
+[s3_api]
+s3_region     = "garage"
+api_bind_addr = "[::]:3900"
+# Path-style addressing only: there is no wildcard DNS on localhost, so the SDK
+# must be configured with force_path_style. See `storage.rs`.
+root_domain   = ".s3.garage.localhost"
+
+[admin]
+api_bind_addr = "[::]:3903"
+admin_token   = "dev-admin-token"

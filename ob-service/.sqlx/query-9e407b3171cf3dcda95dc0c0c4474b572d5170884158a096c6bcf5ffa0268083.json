@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE submissions\n           SET answers = CASE\n                 WHEN jsonb_array_length(\n                        coalesce(answers -> $2 -> 'value', '[]'::jsonb) - $3::text\n                      ) = 0\n                   THEN answers - $2::text\n                 ELSE jsonb_set(\n                        answers,\n                        ARRAY[$2::text],\n                        jsonb_build_object(\n                          'type', 'file',\n                          'value', coalesce(answers -> $2 -> 'value', '[]'::jsonb) - $3::text\n                        ),\n                        true\n                      )\n               END,\n               last_saved_at = now()\n           WHERE id = $1\n           RETURNING answers -> $2 AS answer",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "answer",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "9e407b3171cf3dcda95dc0c0c4474b572d5170884158a096c6bcf5ffa0268083"
+}

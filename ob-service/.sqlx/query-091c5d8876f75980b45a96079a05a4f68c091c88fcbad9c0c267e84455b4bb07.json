@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT thread_id, created_at\n           FROM submission_threads\n           WHERE clerk_org_id = $1 AND submission_id = $2\n           ORDER BY created_at, thread_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "thread_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "091c5d8876f75980b45a96079a05a4f68c091c88fcbad9c0c267e84455b4bb07"
+}

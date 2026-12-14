@@ -1,0 +1,63 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH inserted AS (\n             INSERT INTO attachments\n               (id, submission_id, form_id, clerk_org_id, field_id,\n                storage_key, filename, content_type, size_bytes, checksum,\n                urai_status, urai_error)\n             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)\n             RETURNING id, field_id, filename, content_type, size_bytes, uploaded_at\n           ), queued AS (\n             INSERT INTO urai_jobs (kind, submission_id, attachment_id)\n             SELECT 'upload_file', $2, $1 WHERE $11::text = 'pending'\n           )\n           SELECT id, field_id, filename, content_type, size_bytes, uploaded_at\n           FROM inserted",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "field_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "filename",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "content_type",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "size_bytes",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "uploaded_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int8",
+        "Bytea",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "579b8ac47916694eca665b5db9d99465e32965705242af960d3505265acbff96"
+}

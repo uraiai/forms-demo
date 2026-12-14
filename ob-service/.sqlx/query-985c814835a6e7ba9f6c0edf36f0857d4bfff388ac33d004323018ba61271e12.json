@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE project_stages s\n              SET position = (o.ord - 1)::int\n             FROM unnest($3::uuid[]) WITH ORDINALITY AS o(id, ord)\n            WHERE s.clerk_org_id = $1 AND s.project_id = $2 AND s.id = o.id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "985c814835a6e7ba9f6c0edf36f0857d4bfff388ac33d004323018ba61271e12"
+}

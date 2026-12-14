@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT pr.id, pr.name, pr.updated_at\n           FROM user_pins p\n           JOIN projects pr ON pr.id = p.project_id AND pr.clerk_org_id = $1\n           WHERE p.clerk_org_id = $1 AND p.clerk_user_id = $2 AND p.project_id IS NOT NULL\n             AND pr.archived_at IS NULL\n           ORDER BY p.position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "db54883b91891d8e4525639909c676fa1c8d5747d4a3950d9aefcd828e3dd735"
+}

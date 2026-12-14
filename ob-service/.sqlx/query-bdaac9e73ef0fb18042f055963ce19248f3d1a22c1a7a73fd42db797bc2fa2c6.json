@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO card_labels (card_id, label_id, project_id, clerk_org_id)\n               SELECT $1, l.id, $2, $3\n               FROM unnest($4::uuid[]) AS requested(id)\n               JOIN project_labels l ON l.id = requested.id AND l.project_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bdaac9e73ef0fb18042f055963ce19248f3d1a22c1a7a73fd42db797bc2fa2c6"
+}

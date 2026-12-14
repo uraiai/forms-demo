@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT fvf.field_id,\n                  count(DISTINCT s.id) FILTER (WHERE sa.submission_id IS NOT NULL)\n                    AS \"answered!\",\n                  count(DISTINCT s.id) FILTER (\n                      WHERE NOT (fvf.field_id = ANY (s.hidden_fields))\n                  ) AS \"reached!\"\n           FROM submissions s\n           JOIN form_version_fields fvf\n             ON fvf.form_version_id = s.form_version_id\n           LEFT JOIN submission_answers sa\n             ON sa.submission_id = s.id AND sa.field_id = fvf.field_id\n           WHERE s.clerk_org_id = $1 AND s.form_id = $2 AND s.status = 'submitted'\n           GROUP BY fvf.field_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "field_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "answered!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "reached!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "e4fc3df091e874cd8b88361ae771217bcff170db68c1d9cfe1cd9094a52fdb92"
+}

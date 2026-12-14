@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO submission_threads (submission_id, clerk_org_id, thread_id)\n           SELECT $1, $2, $3\n           WHERE (SELECT count(*) FROM submission_threads WHERE submission_id = $1) < $4\n           ON CONFLICT (submission_id, thread_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f41bb64f181041a5db7c88cf547cc62a282291e8f382d73a362f7ae0c5c8b756"
+}

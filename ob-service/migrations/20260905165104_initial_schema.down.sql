@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS forms;
+DROP FUNCTION IF EXISTS set_updated_at();

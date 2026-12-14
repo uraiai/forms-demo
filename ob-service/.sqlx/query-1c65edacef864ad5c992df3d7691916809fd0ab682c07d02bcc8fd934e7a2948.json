@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE invitations\n               SET send_count = send_count + 1, last_sent_at = now()\n               WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1c65edacef864ad5c992df3d7691916809fd0ab682c07d02bcc8fd934e7a2948"
+}

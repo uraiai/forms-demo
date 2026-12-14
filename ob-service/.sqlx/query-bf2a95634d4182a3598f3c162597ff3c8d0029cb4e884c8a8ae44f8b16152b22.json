@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH spans AS (\n               -- Each arrival paired with the departure that closed it. The\n               -- last arrival for a card has no lead(), which is precisely the\n               -- column that card is sitting in now.\n               SELECT t.card_id,\n                      t.to_stage_id AS stage_id,\n                      t.occurred_at AS entered_at,\n                      lead(t.occurred_at) OVER (\n                          PARTITION BY t.card_id ORDER BY t.occurred_at, t.id\n                      ) AS left_at\n               FROM card_transitions t\n               WHERE t.clerk_org_id = $1 AND t.project_id = $2\n                 AND t.to_stage_id IS NOT NULL\n           )\n           SELECT s.id       AS \"stage_id!\",\n                  s.name     AS \"name!\",\n                  s.position AS \"position!\",\n                  coalesce(cur.n, 0)            AS \"current!\",\n                  coalesce(sp.ever_entered, 0)  AS \"ever_entered!\",\n                  coalesce(sp.closed_visits, 0) AS \"closed_visits!\",\n                  sp.median_dwell_seconds       AS \"median_dwell_seconds?\"\n           FROM project_stages s\n           -- LATERAL rather than a grouped join so a column nobody has ever\n           -- entered still returns a row of zeros; a funnel that omits its\n           -- empty stages is a funnel with a hole in it.\n           LEFT JOIN LATERAL (\n               SELECT count(*) AS n\n               FROM project_cards c\n               WHERE c.stage_id = s.id AND c.lifecycle_status <> 'revoked'\n           ) cur ON true\n           LEFT JOIN LATERAL (\n               SELECT count(DISTINCT sp.card_id) AS ever_entered,\n                      count(*) FILTER (WHERE sp.left_at IS NOT NULL) AS closed_visits,\n                      percentile_cont(0.5) WITHIN GROUP (\n                          ORDER BY extract(epoch FROM (sp.left_at - sp.entered_at))\n                      ) FILTER (WHERE sp.left_at IS NOT NULL) AS median_dwell_seconds\n               FROM spans sp\n               WHERE sp.stage_id = s.id\n           ) sp ON true\n           WHERE s.clerk_org_id = $1 AND s.project_id = $2\n             AND s.archived_at IS NULL\n           ORDER BY s.position, s.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "stage_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "position!",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "current!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 4,
+        "name": "ever_entered!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "closed_visits!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 6,
+        "name": "median_dwell_seconds?",
+        "type_info": "Float8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "bf2a95634d4182a3598f3c162597ff3c8d0029cb4e884c8a8ae44f8b16152b22"
+}

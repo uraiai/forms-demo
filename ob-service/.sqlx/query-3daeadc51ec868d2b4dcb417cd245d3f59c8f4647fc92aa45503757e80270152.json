@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM user_pins\n                 WHERE clerk_org_id = $1 AND clerk_user_id = $2 AND form_id IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3daeadc51ec868d2b4dcb417cd245d3f59c8f4647fc92aa45503757e80270152"
+}

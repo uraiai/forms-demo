@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE participant_sessions SET revoked_at = now()\n           WHERE invitation_id = $1 AND revoked_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "774e7e723281054440a1fcd1ea2035e68736d3239f7b8d8d9b7773dddb2b4c78"
+}

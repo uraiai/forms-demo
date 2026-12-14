@@ -1,0 +1,473 @@
+/*
+ * Copyright 2026 Urai AI Corp.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/noto-sans";
+@import "@fontsource-variable/noto-sans/wght-italic.css";
+
+@custom-variant dark (&:is(.dark *));
+
+html,
+body {
+  /* The indigo canvas, not white: the participant pages and the preview draw
+     straight onto the body, and overscroll shows it everywhere else, so white
+     here was the one surface left out of the tint. */
+  @apply bg-canvas;
+
+  /* shadcn's dark variant is class-based (`&:is(.dark *)`) and nothing ever
+     adds `.dark`, so this app is light-only for now. Declare the scheme
+     explicitly rather than letting it follow the OS: `color-scheme` is what
+     browser-rendered controls and Clerk's components read, so leaving it on
+     `dark` for a dark-mode machine put them out of step with a page that
+     renders light. When a real theme toggle lands, this moves onto the toggle
+     alongside the `.dark` class. */
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --color-canvas: var(--canvas);
+  --color-sidebar-selected: var(--sidebar-selected);
+  --font-sans: "Noto Sans Variable", ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Tailwind's indigo, spelled out once so every token below reads as a step on
+     one ramp rather than a loose oklch() -- and so a surface, its text and its
+     highlight visibly share a hue. Values are Tailwind v4's own. */
+  --indigo-50: oklch(96.2% 0.018 272.314);
+  --indigo-100: oklch(93% 0.034 272.788);
+  --indigo-200: oklch(87% 0.065 274.039);
+  --indigo-300: oklch(78.5% 0.115 274.713);
+  --indigo-400: oklch(67.3% 0.182 276.935);
+  --indigo-500: oklch(58.5% 0.233 277.117);
+  --indigo-600: oklch(51.1% 0.262 276.966);
+  --indigo-700: oklch(45.7% 0.24 277.023);
+  --indigo-800: oklch(39.8% 0.195 277.366);
+  --indigo-900: oklch(35.9% 0.144 278.697);
+  --indigo-950: oklch(25.7% 0.09 281.288);
+
+  /* Ink is indigo-950 pulled darker and greyer: pure indigo-950 reads as
+     coloured text, and body copy should read as black that belongs here. */
+  --background: oklch(0.99 0.006 274);
+  --foreground: oklch(0.2 0.04 280);
+  --card: oklch(0.995 0.004 274);
+  --card-foreground: oklch(0.2 0.04 280);
+  --popover: oklch(0.995 0.004 274);
+  --popover-foreground: oklch(0.2 0.04 280);
+  /* Highlights sit deep on the ramp, so they stay the darkest thing on an
+     indigo ground instead of disappearing into it. */
+  --primary: var(--indigo-700);
+  --primary-foreground: var(--indigo-50);
+  --secondary: var(--indigo-100);
+  --secondary-foreground: var(--indigo-900);
+  --muted: var(--indigo-100);
+  /* Dark enough to hold 4.5:1 on the sidebar's indigo-200, not just on white. */
+  --muted-foreground: oklch(0.45 0.06 278);
+  --accent: var(--indigo-100);
+  --accent-foreground: var(--indigo-900);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.89 0.04 274);
+  --input: oklch(0.82 0.06 275);
+  --ring: var(--indigo-500);
+  --chart-1: var(--indigo-300);
+  --chart-2: var(--indigo-500);
+  --chart-3: var(--indigo-600);
+  --chart-4: var(--indigo-700);
+  --chart-5: var(--indigo-900);
+  --radius: 0.625rem;
+
+  /* The page under the cards: solid indigo-50. Only a breath of colour -- the
+     white cards still stand on it by tone, with the tinted ring doing the rest. */
+  --canvas: var(--indigo-50);
+
+  /* Depth without a border. Three layers: a 1px ring that does the border's
+     job, a tight lift, and an ambient shadow. All transparent, so a card
+     keeps its edge over the canvas, over an image, or over another card --
+     which a fixed border colour cannot. Tinted with indigo-950 rather than
+     black: a neutral shadow on an indigo ground reads as grey dirt.
+     See .claude/skills/better-ui/surfaces.md. */
+  --shadow-border:
+    0px 0px 0px 1px oklch(0.257 0.09 281 / 0.08),
+    0px 1px 2px -1px oklch(0.257 0.09 281 / 0.1),
+    0px 2px 4px 0px oklch(0.257 0.09 281 / 0.06);
+  --shadow-border-hover:
+    0px 0px 0px 1px oklch(0.257 0.09 281 / 0.12),
+    0px 1px 2px -1px oklch(0.257 0.09 281 / 0.12),
+    0px 2px 4px 0px oklch(0.257 0.09 281 / 0.08);
+
+  /* A card is lit from above: white at the top edge settling into a breath of
+     indigo-50 at the bottom. */
+  --surface-card: linear-gradient(to bottom, oklch(1 0 0), oklch(0.98 0.01 274));
+
+  /* The sidebar is the back of the depth ladder -- sidebar, canvas, card -- so
+     it sits a step behind the indigo-50 canvas and is the one surface with a
+     fall-off: indigo-100 settling to 200. 170deg so the light comes from the
+     top-left, the same place it comes from for the cards. */
+  --sidebar: var(--indigo-100);
+  --surface-sidebar: linear-gradient(170deg, var(--indigo-100), var(--indigo-200));
+  --sidebar-foreground: oklch(0.2 0.04 280);
+  --sidebar-primary: var(--indigo-700);
+  --sidebar-primary-foreground: var(--indigo-50);
+  /* Hover and selected both go *darker*: a translucent indigo-900 layer, so the
+     highlight stays a step deeper than whatever part of the gradient it sits
+     on -- a solid 300 would vanish into the lower half of the sidebar. */
+  --sidebar-accent: oklch(0.359 0.144 278.697 / 0.1);
+  --sidebar-accent-foreground: var(--indigo-950);
+  --sidebar-selected: oklch(0.359 0.144 278.697 / 0.16);
+  --sidebar-border: oklch(0.359 0.144 278.697 / 0.12);
+  --sidebar-ring: var(--indigo-500);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+
+  --canvas: oklch(0.175 0 0);
+  /* One white ring, not three layers: layered depth shadows are invisible on a
+     dark ground, so the ring carries the whole edge. */
+  --shadow-border: 0 0 0 1px oklch(1 0 0 / 0.08);
+  --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
+  --surface-card: linear-gradient(to bottom, oklch(0.215 0 0), oklch(0.2 0 0));
+  --surface-sidebar: none;
+  --sidebar-selected: oklch(1 0 0 / 0.1);
+}
+
+/* --- Participant themes ----------------------------------------------------
+ *
+ * The pages a participant sees (/f/..., and the team's /preview of them) are
+ * drawn in a palette the form chooses, so filling in a form never looks like
+ * the tool that built it. `root.tsx` puts `data-participant-theme` on <html>
+ * for those routes only -- on <html> rather than a wrapper because the canvas
+ * is painted by html/body, and popovers and dialogs portal to <body>, outside
+ * any wrapper. The team app never gets the attribute and keeps `:root`.
+ *
+ * Each theme below is only a ramp, `--p-50` to `--p-950`, pointed at
+ * Tailwind's own colour variables. The shared block after them maps a ramp
+ * onto the tokens using ramp steps only, so adding a theme is one ramp here,
+ * one favicon in public/, and one value in the column's CHECK and
+ * `ParticipantTheme`.
+ */
+[data-participant-theme="rose"] {
+  --p-50: var(--color-rose-50);
+  --p-100: var(--color-rose-100);
+  --p-200: var(--color-rose-200);
+  --p-300: var(--color-rose-300);
+  --p-400: var(--color-rose-400);
+  --p-500: var(--color-rose-500);
+  --p-600: var(--color-rose-600);
+  --p-700: var(--color-rose-700);
+  --p-800: var(--color-rose-800);
+  --p-900: var(--color-rose-900);
+  --p-950: var(--color-rose-950);
+}
+
+[data-participant-theme="emerald"] {
+  --p-50: var(--color-emerald-50);
+  --p-100: var(--color-emerald-100);
+  --p-200: var(--color-emerald-200);
+  --p-300: var(--color-emerald-300);
+  --p-400: var(--color-emerald-400);
+  --p-500: var(--color-emerald-500);
+  --p-600: var(--color-emerald-600);
+  --p-700: var(--color-emerald-700);
+  --p-800: var(--color-emerald-800);
+  --p-900: var(--color-emerald-900);
+  --p-950: var(--color-emerald-950);
+}
+
+[data-participant-theme="sky"] {
+  --p-50: var(--color-sky-50);
+  --p-100: var(--color-sky-100);
+  --p-200: var(--color-sky-200);
+  --p-300: var(--color-sky-300);
+  --p-400: var(--color-sky-400);
+  --p-500: var(--color-sky-500);
+  --p-600: var(--color-sky-600);
+  --p-700: var(--color-sky-700);
+  --p-800: var(--color-sky-800);
+  --p-900: var(--color-sky-900);
+  --p-950: var(--color-sky-950);
+}
+
+[data-participant-theme="amber"] {
+  --p-50: var(--color-amber-50);
+  --p-100: var(--color-amber-100);
+  --p-200: var(--color-amber-200);
+  --p-300: var(--color-amber-300);
+  --p-400: var(--color-amber-400);
+  --p-500: var(--color-amber-500);
+  --p-600: var(--color-amber-600);
+  --p-700: var(--color-amber-700);
+  --p-800: var(--color-amber-800);
+  --p-900: var(--color-amber-900);
+  --p-950: var(--color-amber-950);
+}
+
+[data-participant-theme="slate"] {
+  --p-50: var(--color-slate-50);
+  --p-100: var(--color-slate-100);
+  --p-200: var(--color-slate-200);
+  --p-300: var(--color-slate-300);
+  --p-400: var(--color-slate-400);
+  --p-500: var(--color-slate-500);
+  --p-600: var(--color-slate-600);
+  --p-700: var(--color-slate-700);
+  --p-800: var(--color-slate-800);
+  --p-900: var(--color-slate-900);
+  --p-950: var(--color-slate-950);
+}
+
+[data-participant-theme="indigo"] {
+  --p-50: var(--indigo-50);
+  --p-100: var(--indigo-100);
+  --p-200: var(--indigo-200);
+  --p-300: var(--indigo-300);
+  --p-400: var(--indigo-400);
+  --p-500: var(--indigo-500);
+  --p-600: var(--indigo-600);
+  --p-700: var(--indigo-700);
+  --p-800: var(--indigo-800);
+  --p-900: var(--indigo-900);
+  --p-950: var(--indigo-950);
+}
+
+[data-participant-theme] {
+  --background: var(--color-white);
+  --foreground: var(--p-950);
+  --card: var(--color-white);
+  --card-foreground: var(--p-950);
+  --popover: var(--color-white);
+  --popover-foreground: var(--p-950);
+  --primary: var(--p-700);
+  --primary-foreground: var(--p-50);
+  --secondary: var(--p-100);
+  --secondary-foreground: var(--p-900);
+  --muted: var(--p-100);
+  --muted-foreground: var(--p-800);
+  --accent: var(--p-100);
+  --accent-foreground: var(--p-900);
+  --border: var(--p-200);
+  --input: var(--p-300);
+  --ring: var(--p-500);
+  --chart-1: var(--p-300);
+  --chart-2: var(--p-500);
+  --chart-3: var(--p-600);
+  --chart-4: var(--p-700);
+  --chart-5: var(--p-900);
+  --canvas: var(--p-50);
+
+  /* The same three layers as `:root`, tinted with the ramp's 950. color-mix
+     is how Tailwind itself applies an opacity to a colour variable. */
+  --shadow-border:
+    0px 0px 0px 1px color-mix(in oklab, var(--p-950) 8%, transparent),
+    0px 1px 2px -1px color-mix(in oklab, var(--p-950) 10%, transparent),
+    0px 2px 4px 0px color-mix(in oklab, var(--p-950) 6%, transparent);
+  --shadow-border-hover:
+    0px 0px 0px 1px color-mix(in oklab, var(--p-950) 12%, transparent),
+    0px 1px 2px -1px color-mix(in oklab, var(--p-950) 12%, transparent),
+    0px 2px 4px 0px color-mix(in oklab, var(--p-950) 8%, transparent);
+  --surface-card: linear-gradient(to bottom, var(--color-white), var(--p-50));
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+/* --- The Urai chat, made to look like the rest of the app -------------------
+ *
+ * Deliberately NOT in a `@layer`, and deliberately not Tailwind utilities via
+ * the widget's `classNames` prop. Tailwind v4 puts its utilities in
+ * `@layer utilities`, and unlayered CSS beats layered CSS whatever the
+ * specificity or source order -- the widget's own stylesheet is unlayered (it
+ * says it considered `@layer` and rejected it), so a `bg-background` class on
+ * its header silently loses to `.urai-header`. Measured, not assumed.
+ *
+ * `[data-urai-part]` is the widget's documented styling contract; its internal
+ * class names are explicitly allowed to change, so target the attribute.
+ */
+/* Compound, not descendant: the widget puts our `className` on the very element
+   it marks `data-urai-part="root"`, so `.ob-ask-chat [data-urai-part="root"]`
+   matched nothing and this whole block was dead. */
+.ob-ask-chat[data-urai-part="root"] {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  height: 100%;
+  /* The conversation switcher is `position: absolute` inside the widget's
+     header, and the widget leaves every ancestor static -- so it resolved
+     against `SidebarInset`, the first positioned thing above it, and opened
+     over the entire inset including the app header. That was invisible while
+     the app header had no z-index and the switcher (z-10) simply painted over
+     it; the moment the header became a sticky z-20 bar, the header covered the
+     switcher's top row -- which is where "New conversation" lives.
+     Containing it here fixes the cause rather than trading z-index numbers. */
+  position: relative;
+}
+
+/* A docked pane, not a floating launcher: this app's panels are a plain
+   surface with a hairline under them, so the solid primary bar has to go. */
+.ob-ask-chat [data-urai-part="header"] {
+  background: var(--background);
+  color: var(--foreground);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.ob-ask-chat [data-urai-part="composer"] {
+  background: var(--background);
+  /* The divider lives on the viewport, which spans the pane. Keeping the
+     widget's own top border too would draw a second, narrower line inside
+     the reading column. */
+  border-top: 0;
+}
+
+/* A reading column. Full-bleed chat across a 1200px pane gives line lengths
+   nothing else in this app has, and the participant view already settles on
+   `max-w-2xl` for the same reason. The rule sits on the transcript and the
+   composer rather than on the pane, so the divider below still spans the
+   whole width and the pane keeps its own background. */
+.ob-ask-chat [data-urai-part="message-list"],
+.ob-ask-chat [data-urai-part="empty-state"],
+.ob-ask-chat [data-urai-part="composer"] {
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.ob-ask-chat [data-urai-part="viewport"] {
+  border-bottom: 1px solid var(--border);
+}
+
+/* The participant view has a header of its own -- the form's name, and the two
+   views to switch between -- so the widget's would be a second one saying less.
+   Only there: the team-side chat keeps the widget header, which is where its
+   conversation switcher lives. */
+.ob-participant-chat [data-urai-part="header"] {
+  display: none;
+}
+
+/* "Powered by" belongs on somebody else's site, not inside our own app. */
+.ob-ask-chat [data-urai-part="footer"] {
+  display: none;
+}
+
+/* Each step the agent runs renders one of these. The packaged style gives them
+   a bordered, full-width box that reads as a disabled text input sitting in the
+   transcript; they are progress, so they should look like it. `data-state` is
+   part of the documented contract alongside `data-urai-part`. */
+.ob-ask-chat [data-urai-part="tool-call-card"] {
+  border: 0;
+  background: transparent;
+  padding: 0.125rem 0;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+
+.ob-ask-chat [data-urai-part="tool-call-card"][data-state="pending"] {
+  font-style: italic;
+}
+
+/* Landing page: the hero scene assembles itself once, each piece rising in on
+   its own delay (`--rise-delay`). Once, not on a loop -- a scene that keeps
+   replaying competes with the headline for attention. */
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.landing-rise {
+  animation: landing-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-rise {
+    animation: none;
+  }
+}

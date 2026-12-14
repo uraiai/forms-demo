@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT fvf.form_version_id, fv.version, fvf.field_id, fvf.label,\n                  fvf.field_type, fvf.required, fvf.section_position,\n                  fvf.field_position, fvf.options\n           FROM form_version_fields fvf\n           JOIN form_versions fv ON fv.id = fvf.form_version_id\n           WHERE fvf.clerk_org_id = $1 AND fvf.form_id = $2\n           ORDER BY fv.version, fvf.section_position, fvf.field_position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "form_version_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "field_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "label",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "field_type",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "required",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 6,
+        "name": "section_position",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "field_position",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "options",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "9d83c20c778456a6e3518c7bc3c4416a95a6b7922b9cb373e5d0c26fe133fc86"
+}

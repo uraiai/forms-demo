@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO project_stages\n                 (project_id, clerk_org_id, name, description, position, kind)\n               VALUES ($1, $2, $3, $4, $5, $6)\n               RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "7db5875cb3a41b54079a5e52f6682681de719a75db126b7ee1c82b1decfc3fe7"
+}

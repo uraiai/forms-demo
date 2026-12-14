@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE invitations\n           SET status = CASE WHEN status = 'pending' THEN 'opened' ELSE status END,\n               opened_at = coalesce(opened_at, now())\n           WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3c39de312b318348bd155bc3a26fcec283d85d0f4d3a160dea008b3d2742d4c1"
+}

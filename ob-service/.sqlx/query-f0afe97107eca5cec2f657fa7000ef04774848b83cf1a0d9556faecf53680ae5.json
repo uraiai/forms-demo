@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO user_pins (clerk_org_id, clerk_user_id, form_id, position)\n                 SELECT $1, $2, f.id, i.ord::int\n                 FROM unnest($3::uuid[]) WITH ORDINALITY AS i(id, ord)\n                 JOIN forms f ON f.id = i.id AND f.clerk_org_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f0afe97107eca5cec2f657fa7000ef04774848b83cf1a0d9556faecf53680ae5"
+}

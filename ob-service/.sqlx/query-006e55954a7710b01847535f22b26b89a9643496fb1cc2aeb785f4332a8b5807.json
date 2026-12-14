@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id, i.form_id, i.clerk_org_id, f.published_version_id\n           FROM invitations i\n           JOIN forms f ON f.id = i.form_id\n           WHERE i.token_hash = $1 AND i.status <> 'revoked'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "form_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "clerk_org_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "published_version_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "006e55954a7710b01847535f22b26b89a9643496fb1cc2aeb785f4332a8b5807"
+}

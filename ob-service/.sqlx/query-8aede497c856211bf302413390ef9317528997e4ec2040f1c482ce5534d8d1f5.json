@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH tgt AS (\n               SELECT c.id, c.invitation_id,\n                      c.stage_id     AS from_stage,\n                      m.stage_id     AS to_stage\n               FROM project_cards c\n               LEFT JOIN project_stage_statuses m\n                 ON m.project_id = c.project_id AND m.status = c.lifecycle_status\n               WHERE c.clerk_org_id = $1\n                 AND c.project_id   = $2\n                 AND c.auto_tracked\n                 AND c.stage_id IS DISTINCT FROM m.stage_id\n           ),\n           placed AS (\n               SELECT t.*,\n                      least(2100000000::bigint,\n                            coalesce((SELECT max(p.position)\n                                      FROM project_cards p\n                                      WHERE p.stage_id = t.to_stage), 0)\n                              + $3 * row_number() OVER (\n                                  PARTITION BY t.to_stage ORDER BY t.id\n                                ))::int AS new_position\n               FROM tgt t\n           ),\n           moved AS (\n               UPDATE project_cards c\n                  SET stage_id         = p.to_stage,\n                      entered_stage_at = now(),\n                      position         = p.new_position\n                 FROM placed p\n                WHERE c.id = p.id\n               RETURNING c.id, c.invitation_id, p.from_stage, p.to_stage\n           )\n           INSERT INTO card_transitions\n               (card_id, project_id, clerk_org_id, invitation_id,\n                from_stage_id, to_stage_id)\n           SELECT id, $2, $1, invitation_id, from_stage, to_stage\n           FROM moved",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8aede497c856211bf302413390ef9317528997e4ec2040f1c482ce5534d8d1f5"
+}

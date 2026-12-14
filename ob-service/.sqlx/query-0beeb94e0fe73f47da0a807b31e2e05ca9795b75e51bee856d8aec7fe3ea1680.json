@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT submission_id, clerk_org_id, form_id, field_id,\n                  filename, content_type, storage_key\n           FROM attachments WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "submission_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "clerk_org_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "form_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "field_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "filename",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "content_type",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "storage_key",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "0beeb94e0fe73f47da0a807b31e2e05ca9795b75e51bee856d8aec7fe3ea1680"
+}

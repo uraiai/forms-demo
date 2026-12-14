@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE forms SET project_id = NULL WHERE clerk_org_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d7ce0d977f3ef6eb90eecae22ecb9998381127c8b2ce0d56f4711d8bcef8e919"
+}

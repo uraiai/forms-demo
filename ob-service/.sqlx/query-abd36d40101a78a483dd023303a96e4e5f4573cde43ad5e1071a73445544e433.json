@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT pr.id, pr.name, pr.updated_at\n           FROM projects pr\n           WHERE pr.clerk_org_id = $1\n             AND pr.archived_at IS NULL\n             AND NOT EXISTS (\n               SELECT 1 FROM user_pins p\n               WHERE p.clerk_org_id = $1 AND p.clerk_user_id = $2 AND p.project_id = pr.id\n             )\n           ORDER BY pr.updated_at DESC\n           LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "abd36d40101a78a483dd023303a96e4e5f4573cde43ad5e1071a73445544e433"
+}

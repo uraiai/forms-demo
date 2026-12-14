@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT definition FROM project_templates\n                   WHERE id = $1 AND (clerk_org_id IS NULL OR clerk_org_id = $2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "definition",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "994faf3cb74f83536691c095b099cd92ea1f64c56f7caf4836dca4d8c7d48b37"
+}

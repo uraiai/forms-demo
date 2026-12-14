@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id FROM project_stages s\n           WHERE s.clerk_org_id = $1 AND s.project_id = $2 AND s.id = $3\n             AND s.archived_at IS NULL\n           FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a3875f8ea70b1c5aa0d629a809bc0c5a5d483309f6b1c5d90b77255a3d8941c4"
+}

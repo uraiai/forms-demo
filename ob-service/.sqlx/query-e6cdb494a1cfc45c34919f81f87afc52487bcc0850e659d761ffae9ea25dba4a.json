@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT fvf.field_id,\n                  -- Both terms exclude the hidden. The draft is deliberately\n                  -- not stripped, so a hidden-but-answered question would\n                  -- otherwise count as answered while being excluded from\n                  -- reached -- giving percentages over 100.\n                  count(*) FILTER (\n                      WHERE s.answers ? fvf.field_id\n                        AND NOT (fvf.field_id = ANY (s.hidden_fields))\n                  ) AS \"answered!\",\n                  count(*) FILTER (\n                      WHERE NOT (fvf.field_id = ANY (s.hidden_fields))\n                  ) AS \"reached!\"\n           FROM submissions s\n           JOIN invitations i\n             ON i.id = s.invitation_id AND i.status <> 'revoked'\n           JOIN form_version_fields fvf\n             ON fvf.form_version_id = s.form_version_id\n           WHERE s.clerk_org_id = $1 AND s.form_id = $2\n           GROUP BY fvf.field_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "field_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "answered!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "reached!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "e6cdb494a1cfc45c34919f81f87afc52487bcc0850e659d761ffae9ea25dba4a"
+}

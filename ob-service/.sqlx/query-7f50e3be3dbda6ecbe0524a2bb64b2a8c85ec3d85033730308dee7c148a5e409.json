@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM submission_answers WHERE submission_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7f50e3be3dbda6ecbe0524a2bb64b2a8c85ec3d85033730308dee7c148a5e409"
+}
